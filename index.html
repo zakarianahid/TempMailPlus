@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TempMail+ Inbox – Instant Verification Codes</title>
+<style>
+:root{
+  --bg:#f0f7f7;--bg2:#dff0ef;--card:#ffffff;--text:#0f1f24;--muted:#58707a;--line:#d9e8e8;
+  --accent:#0f766e;--accent2:#0e7490;--accent-t:#fff;--ok:#16a34a;--err:#dc2626;--soft:#e4f5f3;
+  --shadow:0 1px 2px rgba(20,24,50,.05),0 8px 28px rgba(20,24,50,.07);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#071211;--bg2:#0b1b1a;--card:#0f1e1e;--text:#e5f3f1;--muted:#86a3a0;--line:#1c3332;
+  --accent:#2dd4bf;--accent2:#22d3ee;--accent-t:#04211e;--soft:#11302d;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+}}
+:root[data-theme="dark"]{
+  --bg:#071211;--bg2:#0b1b1a;--card:#0f1e1e;--text:#e5f3f1;--muted:#86a3a0;--line:#1c3332;
+  --accent:#2dd4bf;--accent2:#22d3ee;--accent-t:#04211e;--soft:#11302d;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(1200px 500px at 50% -10%,var(--bg2),var(--bg));
+  font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:22px 16px 56px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 18px rgba(15,118,110,.35)}
+.brand h1{font-size:1.15rem;margin:0;line-height:1.2;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--muted);font-size:.85rem}
+svg{width:1.15em;height:1.15em;flex:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;box-shadow:var(--shadow)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-bottom:16px}
+.pad{padding:18px}
+.label{font-size:.76rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1 1 260px;min-width:0;display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .15s,box-shadow .15s}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.field input{flex:1;min-width:0;border:0;background:transparent;color:var(--text);padding:13px 14px;font-size:1rem;outline:none}
+.field span{padding-right:14px;color:var(--muted);white-space:nowrap;font-size:.95rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600;transition:transform .12s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary{border-color:transparent;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+:root[data-theme="dark"] .btn.primary{color:#04211e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:#04211e}}
+button:focus-visible,input:focus-visible,.item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.addr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.addr[hidden]{display:none}
+.addr code{background:var(--soft);padding:6px 10px;border-radius:8px;font:600 .95rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:.85rem;font-weight:600}
+.chip.done{color:var(--ok);border-color:var(--ok)}
+.live{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.85rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:ping 1.8s infinite}
+.dot.off{background:var(--muted);animation:none}
+.dot.err{background:var(--err);animation:none}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+
+/* OTP card */
+.otp{position:relative;overflow:hidden;padding:18px 22px;border-left:4px solid var(--accent)}
+.otp::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 180px at 0 0,color-mix(in srgb,var(--accent) 12%,transparent),transparent);pointer-events:none}
+.otp>*{position:relative}
+.otp .label{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.otp-main{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap}
+.otp-left{min-width:0}
+.code{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;font:700 clamp(1.7rem,6.5vw,2.5rem)/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.code .d{min-width:.95em;padding:.1em .15em;text-align:center;border-radius:10px;background:var(--soft);border:1px solid var(--line);animation:rise .5s cubic-bezier(.2,.9,.3,1.2) both}
+.code.flash .d{animation:pop .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes pop{40%{transform:scale(1.12);background:color-mix(in srgb,var(--ok) 25%,var(--soft))}}
+.copy{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:170px;padding:13px 26px;border:0;border-radius:13px;font-weight:700;font-size:1rem;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 20px rgba(15,118,110,.3);transition:transform .15s,background .25s,box-shadow .2s}
+:root[data-theme="dark"] .copy{color:#04211e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .copy{color:#04211e}}
+.copy:hover{transform:translateY(-2px)}
+.copy:active{transform:scale(.97)}
+.copy .ic{position:relative;width:1.25em;height:1.25em;flex:none}
+.copy .ic>span{position:absolute;inset:0;display:block;transition:transform .3s,opacity .2s}
+.copy .ic svg{width:100%;height:100%}
+.copy .ic .ok{opacity:0;transform:scale(.3) rotate(-60deg)}
+.copy .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.copy.copied{background:var(--ok);box-shadow:0 8px 20px rgba(22,163,74,.35);animation:bump .4s}
+.copy.copied .ic .cp{opacity:0;transform:scale(.3) rotate(60deg)}
+.copy.copied .ic .ok{opacity:1;transform:none}
+@keyframes bump{40%{transform:scale(1.06)}}
+.meta{color:var(--muted);font-size:.86rem;display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center}
+.meta b{color:var(--text);font-weight:600;word-break:break-all}
+.link{background:none;border:0;color:var(--accent);font-weight:600;padding:0;text-decoration:underline;text-underline-offset:3px}
+.state{display:flex;align-items:center;gap:14px;color:var(--muted)}
+.state h3{margin:0;color:var(--text);font-size:1.02rem}
+.state p{margin:2px 0 0;font-size:.9rem}
+.state .meta{margin-top:6px}
+.spin{width:30px;height:30px;flex:none;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 1s linear infinite}
+.pulse-ic{width:34px;height:34px;flex:none;display:grid;place-items:center;color:var(--accent);background:var(--soft);border-radius:10px}
+.pulse-ic svg{width:20px;height:20px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:640px){
+  .otp{padding:16px}
+  .otp-main{flex-direction:column;align-items:stretch;text-align:center}
+  .code,.otp .label,.meta{justify-content:center}
+  .copy{width:100%}
+}
+
+/* inbox */
+.grid{display:grid;grid-template-columns:340px 1fr;gap:16px}
+@media (max-width:800px){.grid{grid-template-columns:1fr}}
+.panel-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.badge{background:var(--soft);color:var(--accent);padding:2px 10px;border-radius:99px;font-size:.8rem}
+.list{max-height:540px;overflow-y:auto}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:12px 16px;transition:background .15s}
+.item:hover{background:var(--soft)}
+.item.active{background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)}
+.item.new{animation:fl 1.8s}
+@keyframes fl{from{background:color-mix(in srgb,var(--ok) 28%,transparent)}}
+.item .s{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .f,.item .d{color:var(--muted);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:34px 16px;text-align:center;color:var(--muted);font-size:.92rem}
+.view{overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;min-height:300px;max-height:min(78vh,780px)}
+.vmeta{padding:14px 16px;border-bottom:1px solid var(--line)}
+.vmeta b{display:block;font-size:1.05rem;margin-bottom:4px;word-break:break-word}
+.vmeta div{color:var(--muted);font-size:.86rem;word-break:break-all}
+iframe{width:100%;height:480px;border:0;background:#fff;display:block;max-width:100%}
+pre.txt{margin:0;padding:16px;overflow-wrap:anywhere;white-space:pre-wrap;word-break:break-word;font:inherit}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;font-size:.9rem;box-shadow:var(--shadow);transition:all .3s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+[hidden]{display:none!important}
+.field select{border:0;background:transparent;color:var(--text);font:inherit;font-weight:600;padding:13px 12px 13px 0;outline:none;max-width:160px;cursor:pointer;min-width:0}
+.field select option{background:var(--card);color:var(--text)}
+.field .at{padding:0 4px 0 0;color:var(--muted)}
+.recent{position:absolute;right:16px;top:calc(100% + 8px);z-index:30;width:min(400px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.2);overflow:hidden;animation:rise .2s both}
+.recent h4{margin:0;padding:12px 14px;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.r-item{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.r-open{flex:1;min-width:0;text-align:left;background:none;border:0;padding:10px 14px;transition:background .15s}
+.r-open:hover{background:var(--soft)}
+.r-open b{display:block;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-open small{color:var(--muted);font-size:.78rem}
+.r-del{background:none;border:0;color:var(--muted);width:38px;height:38px;border-radius:8px;margin-right:6px;font-size:1rem}
+.r-del:hover{color:var(--err);background:var(--soft)}
+.r-clear{display:block;width:100%;padding:11px;background:none;border:0;color:var(--err);font-weight:600}
+.more{display:block;width:calc(100% - 24px);margin:10px 12px;padding:9px;border:1px dashed var(--line);border-radius:10px;background:none;color:var(--accent);font-weight:600}
+@media (max-width:640px){.recent{left:16px;right:16px;width:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></div>
+      <div><h1>TempMail+ Inbox</h1><p>Disposable inbox &amp; one-click verification codes</p></div>
+    </div>
+    <button class="icon-btn" id="theme" aria-label="Toggle theme" title="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </header>
+
+  <section class="card pad" aria-label="Create inbox" style="position:relative">
+    <p class="label">Your temporary address</p>
+    <div class="row">
+      <div class="field">
+        <input id="user" type="text" placeholder="Username or generate one" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Username">
+        <span class="at">@</span>
+        <select id="domain" aria-label="Domain"><option value="mailto.plus">mailto.plus</option><option value="fexpost.com">fexpost.com</option><option value="fexbox.org">fexbox.org</option><option value="mailbox.in.ua">mailbox.in.ua</option><option value="rover.info">rover.info</option><option value="fextemp.com">fextemp.com</option><option value="any.pink">any.pink</option><option value="merepost.com">merepost.com</option><option value="random">Random domain</option></select>
+      </div>
+      <button class="btn" id="rand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="12" cy="12" r="1"/></svg>Random</button>
+      <button class="btn primary" id="get"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Get Email</button>
+      <button class="btn" id="recentBtn" hidden aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Recent</button>
+    </div>
+    <div class="recent" id="recent" hidden></div>
+    <div class="addr" id="addr" hidden>
+      <code id="addrText"></code>
+      <button class="chip" id="copyAddr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>Copy address</span></button>
+      <div class="live"><i class="dot off" id="dot"></i><span id="state">Idle</span></div>
+    </div>
+  </section>
+
+  <section class="card otp" id="otp" aria-live="polite"></section>
+
+  <div class="grid">
+    <section class="card" style="margin:0">
+      <div class="panel-h"><span>Inbox</span><span class="badge" id="count">0</span></div>
+      <div class="list" id="list"><div class="empty">Create an address to start receiving email.</div></div>
+    </section>
+    <section class="card view" id="view" style="margin:0"><div class="empty">Select an email to read it here.</div></section>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  // Cloudflare Worker proxy (adds the CORS headers the API does not send)
+  var API_BASE = "https://shy-bird-854f.zakaria-nahid9999.workers.dev";
+  var DOMAINS = ["mailto.plus","fexpost.com","fexbox.org","mailbox.in.ua","rover.info","fextemp.com","any.pink","merepost.com"];
+  var POLL_MS = 3000, PAGE = 20, RECENT_KEY = "tmp-recent-v1", RECENT_MAX = 10;
+
+  var $ = function(id){return document.getElementById(id)};
+  var userEl=$("user"), domEl=$("domain"), listEl=$("list"), viewEl=$("view"), otpEl=$("otp");
+  var email="", byId={}, mails=[], details={}, scanCache={}, activeId=null, timer=null, busy=false, gen=0,
+      otpKey=null, otpBusy=false, curFrame=null, hasMore=false, extraLoaded=false, firstLoad=true;
+
+  var ICON_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
+  var ICON_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  var ICON_SHIELD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>';
+  var ICON_WAIT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 8 9 6 9-6"/></svg>';
+
+  // <otp>
+  function extractOtp(subject,texts){
+    var KW=/(code|otp|passcode|verif|confirm|security|one[- ]time|\bpin\b|authenticat|sign[- ]?in|log[- ]?in|token|mã xác|xác thực|xác minh|код|подтвержд)/i;
+    var srcs=[subject].concat(texts||[]).map(function(s){
+      return String(s||"").replace(/https?:\/\/\S+/gi," ").replace(/[ \t\u00a0]+/g," ").replace(/ ?\n ?/g,"\n").replace(/\n{2,}/g,"\n");
+    });
+    if(!KW.test(srcs.join("\n"))) return null;
+    var KWB=/(?:code|otp|passcode|pin|verification|confirmation|security|one[- ]time|token|password|mã|код)[^\d.!?]{0,45}$/i;
+    var NEG=/\b(?:order|invoice|ref(?:erence)?|account|acct|phone|tel|zip|amount|total|price|tracking|ticket|contract|booking|transaction|id|no\.?)\s*(?:no\.?|number|num|id|#)?\s*[:#-]?\s*$/i;
+    var UNIT=/^\s*(?:minutes?|mins?|hours?|hrs?|seconds?|secs?|days?|%|usd|vnd|dollars?)\b/i;
+    var best=null,bestS=-99;
+    srcs.forEach(function(src){
+      var re=/(\d{3}[ -]\d{3}|\d{4,8})/g,m;
+      while((m=re.exec(src))){
+        var tok=m[1],idx=m.index,end=idx+tok.length,grouped=/^\d{3}[ -]\d{3}$/.test(tok);
+        var s0=(src.slice(idx-2,idx)==="G-")?idx-2:idx;
+        var prev=src.charAt(s0-1),next=src.charAt(end);
+        if(/[A-Za-z_$€£¥৳#+\/@\d]/.test(prev)) continue;
+        if(/[.,\-]/.test(prev)&&/\d/.test(src.charAt(s0-2))) continue;
+        if(/[A-Za-z_%\/@]/.test(next)) continue;
+        if(/[.,:\-]/.test(next)&&/\d/.test(src.charAt(end+1))) continue;
+        if(grouped&&(/^[ -]\d/.test(src.slice(end,end+2))||/\d[ -]$/.test(src.slice(0,s0)))) continue;
+        var before=src.slice(Math.max(0,s0-70),s0),after=src.slice(end,end+40),digits=tok.replace(/\D/g,""),sc=0;
+        if(KWB.test(before)) sc+=6;
+        if(/^\s*(?:is|as)\s+(?:your|the|a|an)\b/i.test(after)) sc+=5;
+        if(/(^|\n)\s*$/.test(before)&&/^\s*(?:\n|$)/.test(after)) sc+=5;
+        if(digits.length===6) sc+=2; else sc+=1;
+        if(grouped) sc+=1;
+        if(NEG.test(before)) sc-=6;
+        if(/^(?:19|20)\d{2}$/.test(digits)) sc-=3;
+        if(UNIT.test(after)) sc-=6;
+        if(sc>=4&&sc>bestS){best=digits;bestS=sc}
+      }
+    });
+    if(best) return best;
+    srcs.forEach(function(src){
+      var re=/(?:^|[^A-Za-z0-9])([A-Z0-9]{5,8})(?![A-Za-z0-9])/g,m;
+      while((m=re.exec(src))){
+        var tok=m[1];
+        if((tok.match(/\d/g)||[]).length<2||(tok.match(/[A-Z]/g)||[]).length<2) continue;
+        var s0=m.index+m[0].length-tok.length,end=s0+tok.length;
+        var before=src.slice(Math.max(0,s0-70),s0),after=src.slice(end,end+40),sc=2;
+        if(KWB.test(before)) sc+=6;
+        if(/(^|\n)\s*$/.test(before)&&/^\s*(?:\n|$)/.test(after)) sc+=4;
+        if(sc>=6&&sc>bestS){best=tok;bestS=sc}
+      }
+    });
+    return best;
+  }
+  // </otp>
+  function htmlToText(html){
+    try{
+      var doc=new DOMParser().parseFromString(html,"text/html");
+      doc.querySelectorAll("script,style,head,title").forEach(function(n){n.remove()});
+      var w=doc.createTreeWalker(doc.body||doc,NodeFilter.SHOW_TEXT), out=[], n, v;
+      while((n=w.nextNode())){v=n.nodeValue.trim(); if(v) out.push(v)}
+      return out.join("\n");
+    }catch(e){return ""}
+  }
+
+  function randomUser(n){
+    var c="abcdefghijklmnopqrstuvwxyz0123456789", a=new Uint32Array(n), s="";
+    crypto.getRandomValues(a);
+    for(var i=0;i<n;i++) s+=c[a[i]%c.length];
+    return s;
+  }
+  function cleanUser(v){
+    v=(v||"").trim().toLowerCase();
+    if(v.indexOf("@")>-1) v=v.split("@")[0];
+    return /^[a-z0-9._+-]+$/.test(v)?v:"";
+  }
+  function ago(s){return s||""}
+  function fmtDate(s){return s||""}
+  function setStatus(txt,kind){
+    $("state").textContent=txt; $("dot").className="dot"+(kind?" "+kind:"");
+  }
+  var toastT;
+  function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},1800)}
+  function copyText(txt){
+    if(navigator.clipboard&&window.isSecureContext) return navigator.clipboard.writeText(txt);
+    return new Promise(function(res,rej){
+      var ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;opacity:0";
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand("copy")?res():rej()}catch(e){rej(e)}
+      document.body.removeChild(ta);
+    });
+  }
+
+  // ---- OTP card rendering ----
+  function otpState(kind,title,sub){
+    otpEl.innerHTML="";
+    var l=document.createElement("p");l.className="label";l.innerHTML=ICON_SHIELD+"<span>Verification code</span>";otpEl.appendChild(l);
+    var st=document.createElement("div");st.className="state";
+    var ic=document.createElement("div");
+    if(kind==="wait"){ic.className="spin"}else{ic.className="pulse-ic";ic.innerHTML=ICON_WAIT}
+    var tx=document.createElement("div");
+    var h=document.createElement("h3");h.textContent=title;
+    var p=document.createElement("p");p.textContent=sub;
+    tx.appendChild(h);tx.appendChild(p);
+    st.appendChild(ic);st.appendChild(tx);otpEl.appendChild(st);
+    return tx;
+  }
+  function renderOtp(code,m){
+    otpEl.innerHTML="";
+    var main=document.createElement("div");main.className="otp-main";
+    var left=document.createElement("div");left.className="otp-left";
+    var l=document.createElement("p");l.className="label";l.innerHTML=ICON_SHIELD+"<span>Latest verification code</span>";left.appendChild(l);
+    var c=document.createElement("div");c.className="code";c.setAttribute("aria-label","Code "+code.split("").join(" "));
+    code.split("").forEach(function(ch,i){var s=document.createElement("span");s.className="d";s.textContent=ch;s.style.animationDelay=(i*60)+"ms";c.appendChild(s)});
+    left.appendChild(c);
+    var meta=document.createElement("div");meta.className="meta";
+    var f=document.createElement("span");f.innerHTML="From <b></b>";f.querySelector("b").textContent=m.sender||"unknown";
+    var t=document.createElement("span");t.setAttribute("data-ago",m.date||"");t.textContent=ago(m.date);
+    var v=document.createElement("button");v.className="link";v.textContent="View email";v.addEventListener("click",function(){openMail(m.id);viewEl.scrollIntoView({behavior:"smooth",block:"nearest"})});
+    meta.appendChild(f);meta.appendChild(t);meta.appendChild(v);left.appendChild(meta);
+    var b=document.createElement("button");b.className="copy";
+    b.innerHTML='<span class="ic"><span class="cp">'+ICON_COPY+'</span><span class="ok">'+ICON_OK+'</span></span><span class="t">Copy code</span>';
+    b.addEventListener("click",function(ev){
+      var r=b.getBoundingClientRect(), rp=document.createElement("span"), sz=Math.max(r.width,r.height);
+      rp.className="ripple";rp.style.cssText="width:"+sz+"px;height:"+sz+"px;left:"+(ev.clientX-r.left-sz/2)+"px;top:"+(ev.clientY-r.top-sz/2)+"px";
+      b.appendChild(rp);setTimeout(function(){rp.remove()},650);
+      copyText(code).then(function(){
+        b.classList.add("copied");b.querySelector(".t").textContent="Copied!";
+        c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash");
+        toast("Code "+code+" copied");
+        setTimeout(function(){b.classList.remove("copied");b.querySelector(".t").textContent="Copy code"},1900);
+      }).catch(function(){toast("Press Ctrl+C to copy manually")});
+    });
+    main.appendChild(left);main.appendChild(b);otpEl.appendChild(main);
+  }
+  function renderNoCode(m){
+    var tx=otpState("none","No verification code found","None of the recent emails contain a code yet.");
+    if(!m) return;
+    var meta=document.createElement("div");meta.className="meta";
+    var v=document.createElement("button");v.className="link";v.textContent="Open the latest email";v.addEventListener("click",function(){openMail(m.id)});
+    meta.appendChild(v);tx.appendChild(meta);
+  }
+
+  // ---- API (TempMail.Plus) ----
+  function api(path){
+    return fetch(API_BASE+path,{headers:{"Accept":"application/json"}}).then(function(r){
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      return r.json();
+    }).then(function(d){
+      if(d&&(d.err||d.result===false)){
+        var c=d.err&&d.err.code, e=new Error((c===1021||c===1022)?"PIN-protected inbox":"Service error");
+        e.code=c; throw e;
+      }
+      return d;
+    });
+  }
+  function listPage(lastId){
+    return api("/api/mails?email="+encodeURIComponent(email)+"&first_id=0&limit="+PAGE+"&epin="+(lastId?"&last_id="+encodeURIComponent(lastId):""));
+  }
+  function normItem(i){return {id:String(i.mail_id),sender:i.from_mail||"",name:i.from_name||"",subject:i.subject||"",date:i.time||""}}
+  function getDetail(id){
+    return api("/api/mails/"+encodeURIComponent(id)+"?email="+encodeURIComponent(email)+"&epin=").then(function(d){
+      return {id:String(d.mail_id||id),sender:d.from_mail||"",sender_name:d.from_name||"",
+        receiver:Array.isArray(d.to)?d.to.join(", "):String(d.to||""),subject:d.subject||"",date:d.date||"",
+        body_html:d.html||"",body_text:d.text||""};
+    });
+  }
+  function merge(items){
+    var fresh={},n=0;
+    items.forEach(function(i){var m=normItem(i);if(!byId[m.id]){byId[m.id]=m;fresh[m.id]=1;n++}});
+    mails=Object.keys(byId).map(function(k){return byId[k]}).sort(function(a,b){return Number(b.id)-Number(a.id)});
+    return {fresh:fresh,added:n};
+  }
+
+  // Scan newest → oldest and show the code from the most recent email that contains one.
+  function updateOtp(g){
+    if(!mails.length){
+      if(otpKey!=="wait"){otpKey="wait";otpState("wait","Waiting for a verification email…","The code appears here the moment it arrives.")}
+      return Promise.resolve();
+    }
+    if(otpBusy) return Promise.resolve();
+    otpBusy=true;
+    var i=0, lim=Math.min(mails.length,15);
+    function finish(res){
+      var key=res?res.m.id+":"+res.code:"none:"+mails[0].id;
+      if(key===otpKey) return;
+      otpKey=key;
+      if(res) renderOtp(res.code,res.m); else renderNoCode(mails[0]);
+    }
+    function step(){
+      if(g!==gen) return;
+      if(i>=lim) return finish(null);
+      var id=mails[i].id, c=scanCache[id];
+      if(c){ if(c.code) return finish(c); i++; return step(); }
+      return getDetail(id).then(function(m){
+        if(g!==gen) return;
+        details[id]=m;
+        var code=extractOtp(m.subject,[m.body_text||"",htmlToText(m.body_html||"")]);
+        scanCache[id]={code:code,m:m};
+        if(code) return finish(scanCache[id]);
+        i++; return step();
+      });
+    }
+    return Promise.resolve().then(step).catch(function(){}).then(function(){otpBusy=false});
+  }
+
+  // ---- inbox list ----
+  function renderList(newIds){
+    listEl.innerHTML="";
+    $("count").textContent=mails.length;
+    if(!mails.length){listEl.innerHTML='<div class="empty">Inbox is empty. New emails appear here automatically.</div>';return}
+    mails.forEach(function(m){
+      var b=document.createElement("button");
+      b.className="item"+(m.id===activeId?" active":"")+(newIds&&newIds[m.id]?" new":"");
+      var s=document.createElement("div");s.className="s";s.textContent=m.subject||"(no subject)";
+      var f=document.createElement("div");f.className="f";f.textContent=(m.name&&m.name!==m.sender?m.name+" · ":"")+m.sender;
+      var d=document.createElement("div");d.className="d";d.textContent=m.date;
+      b.appendChild(s);b.appendChild(f);b.appendChild(d);
+      b.addEventListener("click",function(){openMail(m.id)});
+      listEl.appendChild(b);
+    });
+    if(hasMore){
+      var mb=document.createElement("button");mb.className="more";mb.textContent="Load older emails";
+      mb.addEventListener("click",function(){loadMore(mb)});
+      listEl.appendChild(mb);
+    }
+  }
+  function loadMore(btn){
+    if(!mails.length) return;
+    btn.disabled=true; var g=gen, last=mails[mails.length-1].id;
+    listPage(last).then(function(d){
+      if(g!==gen) return;
+      merge(d.mail_list||[]); hasMore=!!d.more; extraLoaded=true; renderList();
+    }).catch(function(){toast("Could not load more");btn.disabled=false});
+  }
+
+  function fitFrame(fr){
+    try{
+      var doc=fr.contentDocument, de=doc&&doc.documentElement; if(!de) return;
+      de.style.transform="";de.style.width="";de.style.overflow="hidden";
+      var cw=fr.parentElement.clientWidth||fr.clientWidth||320;
+      var w=Math.max(de.scrollWidth,doc.body?doc.body.scrollWidth:0), s=w>cw?cw/w:1;
+      if(s<1){de.style.width=w+"px";de.style.transformOrigin="0 0";de.style.transform="scale("+s+")"}
+      var h=Math.max(de.scrollHeight,doc.body?doc.body.scrollHeight:0);
+      fr.style.height=Math.max(160,Math.ceil(h*s)+2)+"px";
+    }catch(e){fr.style.height="520px"}
+  }
+  window.addEventListener("resize",function(){if(curFrame&&curFrame.isConnected)fitFrame(curFrame)});
+  function showMail(m){
+    viewEl.innerHTML="";
+    var meta=document.createElement("div");meta.className="vmeta";
+    var t=document.createElement("b");t.textContent=m.subject||"(no subject)";meta.appendChild(t);
+    [["From",m.sender],["To",m.receiver],["Date",fmtDate(m.date)]].forEach(function(p){
+      if(!p[1])return;var d=document.createElement("div");d.textContent=p[0]+": "+p[1];meta.appendChild(d);
+    });
+    viewEl.appendChild(meta);
+    if(m.body_html){
+      var fr=document.createElement("iframe");
+      // no allow-scripts: email scripts never run; same-origin only lets this page measure the content to fit it
+      fr.setAttribute("sandbox","allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+      fr.setAttribute("referrerpolicy","no-referrer");
+      fr.setAttribute("scrolling","no");
+      fr.srcdoc='<base target="_blank"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;overflow:hidden}body{padding:14px;overflow-wrap:anywhere;word-break:break-word}img{max-width:100%;height:auto}</style>'+m.body_html;
+      fr.addEventListener("load",function(){
+        fitFrame(fr);
+        try{Array.prototype.forEach.call(fr.contentDocument.images,function(im){if(!im.complete)im.addEventListener("load",function(){fitFrame(fr)})})}catch(e){}
+        [250,900,2200].forEach(function(ms){setTimeout(function(){fitFrame(fr)},ms)});
+      });
+      curFrame=fr;
+      viewEl.appendChild(fr);
+    }else{
+      var pre=document.createElement("pre");pre.className="txt";pre.textContent=m.body_text||"(empty)";viewEl.appendChild(pre);
+    }
+  }
+  function openMail(id){
+    activeId=id; renderList();
+    var g=gen;
+    if(details[id]){showMail(details[id]);return}
+    viewEl.innerHTML='<div class="empty">Loading…</div>';
+    getDetail(id).then(function(m){
+      if(g!==gen) return;
+      details[id]=m; if(activeId===id) showMail(m);
+    }).catch(function(e){
+      if(g!==gen) return;
+      viewEl.innerHTML='<div class="empty">Could not load this email ('+String(e.message).replace(/</g,"&lt;")+').</div>';
+    });
+  }
+
+  function poll(){
+    if(busy||!email||document.hidden) return;
+    busy=true; var g=gen;
+    listPage(0).then(function(d){
+      if(g!==gen) return;
+      var r=merge(d.mail_list||[]);
+      if(!extraLoaded) hasMore=!!d.more;
+      if(r.added||firstLoad||!listEl.querySelector(".item")) renderList(firstLoad?null:r.fresh);
+      firstLoad=false;
+      setStatus("Live");
+      return updateOtp(g);
+    }).catch(function(e){
+      if(g!==gen) return;
+      setStatus(e.code?e.message:"Reconnecting…","err");
+    }).then(function(){ if(g===gen) busy=false; });
+  }
+
+  function openInbox(full){
+    gen++; busy=false; otpBusy=false; otpKey="wait"; curFrame=null; extraLoaded=false; hasMore=false; firstLoad=true;
+    if(timer) clearInterval(timer);
+    email=full; byId={}; mails=[]; details={}; scanCache={}; activeId=null;
+    $("addrText").textContent=email; $("addr").hidden=false; $("count").textContent="0";
+    viewEl.innerHTML='<div class="empty">Select an email to read it here.</div>';
+    listEl.innerHTML='<div class="empty">Checking inbox…</div>';
+    otpState("wait","Waiting for a verification email…","The code appears here the moment it arrives.");
+    setStatus("Connecting…");
+    addRecent(email);
+    poll(); timer=setInterval(poll,POLL_MS);
+    try{history.replaceState(null,"","#"+encodeURIComponent(email))}catch(e){}
+  }
+  function start(){
+    var raw=userEl.value.trim().toLowerCase();
+    if(raw.indexOf("@")>-1){var p=raw.split("@"); raw=p[0]; if(DOMAINS.indexOf(p[1])>-1) domEl.value=p[1]}
+    var u=raw?cleanUser(raw):randomUser(10);
+    if(!u){toast("Use only a–z, 0–9, . _ + -");userEl.focus();return}
+    var d=domEl.value; if(d==="random") d=DOMAINS[Math.floor(Math.random()*DOMAINS.length)];
+    userEl.value=u; domEl.value=d; openInbox(u+"@"+d);
+  }
+
+  // ---- recent inboxes (last 10, stored in this browser only) ----
+  function loadRecent(){
+    try{var a=JSON.parse(localStorage.getItem(RECENT_KEY)||"[]");return Array.isArray(a)?a.filter(function(x){return x&&typeof x.e==="string"}):[]}catch(e){return []}
+  }
+  function saveRecent(a){try{localStorage.setItem(RECENT_KEY,JSON.stringify(a.slice(0,RECENT_MAX)))}catch(e){}}
+  function addRecent(e){
+    var a=loadRecent().filter(function(x){return x.e!==e}); a.unshift({e:e,t:Date.now()}); saveRecent(a); syncRecent();
+  }
+  function agoMs(t){
+    var s=Math.max(0,(Date.now()-t)/1000);
+    if(s<60) return "just now"; if(s<3600) return Math.floor(s/60)+" min ago";
+    if(s<86400) return Math.floor(s/3600)+" h ago"; return Math.floor(s/86400)+" d ago";
+  }
+  function syncRecent(){ $("recentBtn").hidden=!loadRecent().length; if(!loadRecent().length) closeRecent(); }
+  function closeRecent(){ $("recent").hidden=true; $("recentBtn").setAttribute("aria-expanded","false"); }
+  function renderRecent(){
+    var box=$("recent"), a=loadRecent(); box.innerHTML="";
+    var h=document.createElement("h4");h.textContent="Recent inboxes";box.appendChild(h);
+    a.forEach(function(x){
+      var row=document.createElement("div");row.className="r-item";
+      var o=document.createElement("button");o.className="r-open";
+      var b=document.createElement("b");b.textContent=x.e;
+      var sm=document.createElement("small");sm.textContent="Used "+agoMs(x.t);
+      o.appendChild(b);o.appendChild(sm);
+      o.addEventListener("click",function(){
+        var p=x.e.split("@"); userEl.value=p[0]; if(DOMAINS.indexOf(p[1])>-1) domEl.value=p[1];
+        closeRecent(); openInbox(x.e);
+      });
+      var d=document.createElement("button");d.className="r-del";d.textContent="✕";d.setAttribute("aria-label","Remove "+x.e);
+      d.addEventListener("click",function(){saveRecent(loadRecent().filter(function(y){return y.e!==x.e}));syncRecent();renderRecent()});
+      row.appendChild(o);row.appendChild(d);box.appendChild(row);
+    });
+    var c=document.createElement("button");c.className="r-clear";c.textContent="Clear all";
+    c.addEventListener("click",function(){saveRecent([]);syncRecent();closeRecent()});
+    box.appendChild(c);
+  }
+  $("recentBtn").addEventListener("click",function(){
+    var box=$("recent");
+    if(box.hidden){renderRecent();box.hidden=false;this.setAttribute("aria-expanded","true")}else closeRecent();
+  });
+  document.addEventListener("click",function(e){ if(!e.target.closest("#recent,#recentBtn")) closeRecent(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeRecent(); });
+
+  // ---- wiring ----
+  $("rand").addEventListener("click",function(){userEl.value=randomUser(10)});
+  $("get").addEventListener("click",start);
+  userEl.addEventListener("keydown",function(e){if(e.key==="Enter")start()});
+  $("copyAddr").addEventListener("click",function(){
+    var b=this, sp=b.querySelector("span");
+    copyText(email).then(function(){b.classList.add("done");sp.textContent="Copied";toast("Address copied");
+      setTimeout(function(){b.classList.remove("done");sp.textContent="Copy address"},1600)}).catch(function(){toast("Copy failed")});
+  });
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) poll(); });
+
+  // theme toggle
+  (function(){
+    var root=document.documentElement;
+    try{var s=localStorage.getItem("mfs-theme");if(s)root.setAttribute("data-theme",s)}catch(e){}
+    $("theme").addEventListener("click",function(){
+      var cur=root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");
+      var next=cur==="dark"?"light":"dark"; root.setAttribute("data-theme",next);
+      try{localStorage.setItem("mfs-theme",next)}catch(e){}
+    });
+  })();
+
+  otpState("idle","Your code will appear here","Generate an address and use it on any website that sends a verification code.");
+  syncRecent();
+  try{
+    var hm=decodeURIComponent((location.hash||"").slice(1)).toLowerCase().match(/^([a-z0-9._+-]+)@([a-z0-9.-]+)$/);
+    if(hm&&DOMAINS.indexOf(hm[2])>-1){userEl.value=hm[1];domEl.value=hm[2];openInbox(hm[1]+"@"+hm[2])}
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
